@@ -421,47 +421,1043 @@
     </p>
 
 </section>
-<!-- 3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333 --.
+<!-- 3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333 -->
 
-        <section id="technology" class="content-section">
-            <h2>3. WireGuard Technology</h2>
-            <p>Architecture, cryptographic mechanisms and protocol operation.</p>
-        </section>
 
-        <section id="testbed" class="content-section">
-            <h2>4. Testbed Creation</h2>
-            <p>Virtual machines, network topology and IP addressing.</p>
-        </section>
+<section id="technology" class="content-section">
+    <h2>3. WireGuard Technology</h2>
 
-        <section id="implementation" class="content-section">
-            <h2>5. VPN Implementation</h2>
-            <p>Practical implementation of 1:1 and N:1 VPN communication scenarios.</p>
-        </section>
+    <h3>3.1 General Architecture</h3>
+    <p>
+        WireGuard is a modern VPN protocol designed to provide secure
+        communication through encrypted network tunnels. Unlike traditional
+        VPN solutions, it uses a relatively simple architecture based on
+        network interfaces and cryptographic peer authentication.
+    </p>
+    <p>
+        A WireGuard tunnel is represented by a virtual network interface,
+        commonly named <code>wg0</code>. This interface behaves similarly
+        to a regular network interface: it can be assigned an IP address
+        and used for routing network traffic. The encryption and
+        authentication of packets are handled by WireGuard itself.
+    </p>
+    <p>
+        WireGuard uses the UDP protocol to transport encrypted packets
+        between peers. It does not require a permanent connection in the
+        traditional sense. Instead, communication is initiated when
+        a peer needs to exchange data.
+    </p>
 
-        <section id="pki" class="content-section">
-            <h2>6. PKI Integration</h2>
-            <p>Certificate-based authentication and possible PKI integration with WireGuard.</p>
-        </section>
+    <h3>3.2 Cryptographic Mechanisms</h3>
+    <p>
+        WireGuard uses a predefined set of modern cryptographic algorithms
+        to provide confidentiality, integrity and peer authentication.
+        Its main cryptographic components include:
+    </p>
+    <ul>
+        <li><strong>Curve25519:</strong> Elliptic-curve Diffie-Hellman
+        key exchange, used to establish shared secrets between peers.</li>
+        <li><strong>ChaCha20:</strong> Symmetric encryption algorithm
+        used to protect transmitted data.</li>
+        <li><strong>Poly1305:</strong> Message authentication mechanism
+        used together with ChaCha20 to verify data integrity and authenticity.</li>
+        <li><strong>BLAKE2s:</strong> Cryptographic hash function used
+        for hashing and keyed hashing operations.</li>
+        <li><strong>HKDF:</strong> Key derivation function used to derive
+        cryptographic keys from shared secrets.</li>
+    </ul>
+    <p>
+        The combination of these mechanisms is used during the handshake
+        and subsequent data transmission. WireGuard also supports an
+        optional pre-shared key (PSK), which adds another symmetric
+        secret to the key exchange process.
+    </p>
 
-        <section id="testing" class="content-section">
-            <h2>7. Testing & Results</h2>
-            <p>Connectivity tests, ping results and Wireshark traffic analysis.</p>
-        </section>
+    <h3>3.3 Peer Authentication and Key Management</h3>
+    <p>
+        WireGuard identifies communicating devices through public-key
+        cryptography. Each peer generates its own private and public
+        key pair. The private key must remain secret, while the public
+        key is shared with other peers that are allowed to communicate
+        with the device.
+    </p>
+    <p>
+        During the initial handshake, peers use their configured
+        cryptographic identities to authenticate each other and establish
+        temporary session keys. These keys are periodically refreshed,
+        providing forward secrecy and limiting the amount of data
+        protected by a single session key.
+    </p>
+    <p>
+        Unlike VPN solutions based on certificate authorities, WireGuard
+        does not natively use X.509 certificates or a built-in CA system.
+        Public keys must be distributed and configured through an external
+        process or administrative system.
+    </p>
 
-        <section id="discussion" class="content-section">
-            <h2>8. Own Contribution & Discussion</h2>
-            <p>Implementation observations, encountered problems and evaluation.</p>
-        </section>
+    <h3>3.4 WireGuard Configuration Components</h3>
+    <p>
+        A WireGuard interface is configured using interface-specific
+        settings and a list of remote peers. The most important
+        configuration parameters are:
+    </p>
+    <ul>
+        <li><strong>PrivateKey:</strong> The private key belonging
+        to the local interface.</li>
+        <li><strong>ListenPort:</strong> The local UDP port used
+        to receive WireGuard traffic.</li>
+        <li><strong>PublicKey:</strong> The public key identifying
+        a remote peer.</li>
+        <li><strong>Endpoint:</strong> The IP address or hostname
+        and UDP port used to reach a peer.</li>
+        <li><strong>AllowedIPs:</strong> IP addresses or networks
+        associated with a peer. This parameter determines which
+        outgoing destinations are routed through that peer and
+        which source addresses are accepted from it.</li>
+        <li><strong>PersistentKeepalive:</strong> An optional setting
+        that periodically sends packets to maintain NAT or firewall
+        mappings.</li>
+    </ul>
+    <p>
+        The <code>AllowedIPs</code> parameter is particularly important.
+        It is used both for selecting the appropriate peer for outgoing
+        traffic and for validating the source address of incoming
+        traffic. Incorrect values can prevent communication even when
+        the cryptographic configuration is correct.
+    </p>
 
-        <section id="conclusion" class="content-section">
-            <h2>9. Conclusion</h2>
-            <p>Summary of the project and final conclusions.</p>
-        </section>
+    <h3>3.5 Routing and Multi-Peer Communication</h3>
+    <p>
+        WireGuard provides encrypted communication between configured
+        peers, but it does not automatically configure the entire
+        network infrastructure. IP addressing, routing and packet
+        forwarding are handled by the operating system.
+    </p>
+    <p>
+        In a configuration with multiple clients connected to one server,
+        the server can act as a central VPN gateway. To allow clients
+        to communicate with each other, the server must forward packets
+        between the relevant VPN addresses. The peers must also have
+        appropriate <code>AllowedIPs</code> entries and routing rules.
+    </p>
+    <p>
+        This architecture is used in the practical part of our project,
+        where two separate clients establish WireGuard tunnels with
+        a central server and exchange traffic through the VPN network.
+    </p>
+</section>
+<!-- 444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444 -->
 
-        <section id="references" class="content-section">
-            <h2>10. References</h2>
-            <p>Technical documentation, scientific publications and other sources.</p>
-        </section>
+
+<section id="testbed" class="content-section">
+    <h2>4. Testbed Creation</h2>
+
+    <h3>4.1 Virtual Environment</h3>
+    <p>
+        The practical part of the project was carried out in a virtual
+        laboratory consisting of five virtual machines. The environment
+        was created using Oracle VirtualBox, with Linux Mint 22.3
+        installed on each machine.
+    </p>
+    <p>
+        Each virtual machine was configured with the following resources:
+    </p>
+    <ul>
+        <li><strong>Operating system:</strong> Linux Mint 22.3</li>
+        <li><strong>Memory:</strong> 3 GB RAM</li>
+        <li><strong>Storage:</strong> 25 GB virtual disk</li>
+        <li><strong>Network adapters:</strong> Two adapters per machine</li>
+        <li><strong>Network mode:</strong> VirtualBox Internal Network</li>
+        <li><strong>Virtual network adapter:</strong> Intel PRO/1000 MT Desktop</li>
+    </ul>
+    <p>
+        The internal networks were used to create an isolated laboratory
+        environment. This allowed the machines to communicate through
+        virtual network connections without requiring a physical network
+        infrastructure.
+    </p>
+
+    <h3>4.2 Network Topology</h3>
+    <p>
+        The laboratory consists of one central server, two intermediate
+        router machines and two VPN clients. Each client is connected
+        to the server through a separate intermediate machine.
+        The central server is responsible for handling both WireGuard
+        tunnels.
+    </p>
+    <div class="project-image">
+    <img src="images/topology.png" alt="Network topology">
+    </div>
+    <p>
+        The physical network connections are separated into two paths.
+        The first path connects Client 1 to the central server through
+        Router 1, while the second path connects Client 2 to the server
+        through Router 2. The server has one network interface connected
+        to each path.
+    </p>
+    <p>
+        The WireGuard tunnels are established between each client and
+        the central server. The intermediate machines provide the
+        network path between the physical client and server interfaces.
+        They do not act as WireGuard peers in this configuration.
+    </p>
+
+    <h3>4.3 IP Addressing Scheme</h3>
+    <p>
+        Two separate physical network segments were used to connect
+        the clients to the central server. Additionally, a separate
+        IP address range was reserved for the virtual WireGuard
+        network interface.
+    </p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Machine</th>
+                    <th>Network Interface</th>
+                    <th>IP Address</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Client 1 </td>
+                    <td>Physical</td>
+                    <td>192.168.0.4</td>
+                    <td>VPN client</td>
+                </tr>
+                <tr>
+                    <td>Device 1 </td>
+                    <td>Physical</td>
+                    <td>192.168.0.3 / 192.168.0.2</td>
+                    <td>Intermediate router</td>
+                </tr>
+                <tr>
+                    <td>Server </td>
+                    <td>Physical 1</td>
+                    <td>192.168.0.1</td>
+                    <td>Central VPN server</td>
+                </tr>
+                <tr>
+                    <td>Server </td>
+                    <td>Physical 2</td>
+                    <td>192.168.1.1</td>
+                    <td>Central VPN server</td>
+                </tr>
+                <tr>
+                    <td>Device 2</td>
+                    <td>Physical</td>
+                    <td>192.168.1.2 / 192.168.1.3</td>
+                    <td>Intermediate router</td>
+                </tr>
+                <tr>
+                    <td>Client 2 </td>
+                    <td>Physical</td>
+                    <td>192.168.1.4</td>
+                    <td>VPN client</td>
+                </tr>
+                <tr>
+                    <td>Server </td>
+                    <td>WireGuard (wg0)</td>
+                    <td>192.168.100.1</td>
+                    <td>VPN interface</td>
+                </tr>
+                <tr>
+                    <td>Client 1 </td>
+                    <td>WireGuard (wg0)</td>
+                    <td>192.168.100.5</td>
+                    <td>VPN interface</td>
+                </tr>
+                <tr>
+                    <td>Client 2 </td>
+                    <td>WireGuard (wg0)</td>
+                    <td>192.168.100.6</td>
+                    <td>VPN interface</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>4.4 Software and Tools</h3>
+    <p>
+        The laboratory used WireGuard and its command-line utilities
+        to create and manage encrypted tunnels. OpenSSL was also
+        available in the environment for cryptographic operations
+        and theoretical PKI-related considerations.
+    </p>
+    <ul>
+        <li><strong>Linux Mint 22.3:</strong> Operating system
+        installed on all five virtual machines.</li>
+        <li><strong>WireGuard:</strong> VPN protocol implementation
+        used to establish encrypted tunnels.</li>
+        <li><strong>wireguard-tools 1.0.2021.x:</strong> Command-line
+        utilities used to configure and inspect WireGuard interfaces.</li>
+        <li><strong>OpenSSL 3.0.x:</strong> Cryptographic toolkit
+        considered in the context of PKI and certificate management.</li>
+        <li><strong>Wireshark:</strong> Network protocol analyzer
+        used to inspect traffic on virtual and physical interfaces.</li>
+        <li><strong>Oracle VirtualBox:</strong> Virtualization
+        platform used to create and connect the five machines.</li>
+    </ul>
+
+    <h3>4.5 Experimental Scenarios</h3>
+    <p>
+        The testbed was designed to support two main configuration
+        scenarios:
+    </p>
+    <ul>
+        <li><strong>One-to-one (1:1):</strong> A single client
+        establishes an encrypted WireGuard tunnel with the central
+        server. This scenario is used to verify basic tunnel
+        connectivity and packet encryption.</li>
+        <li><strong>Multiple clients to one server (N:1):</strong>
+        Two clients establish separate tunnels with the same central
+        server. The server is configured to forward traffic between
+        the VPN clients, allowing communication through the encrypted
+        network.</li>
+    </ul>
+    <p>
+        This testbed provides a controlled environment for implementing
+        and testing WireGuard configurations, observing encrypted
+        traffic and evaluating communication between multiple VPN peers.
+    </p>
+</section>
+<!-- 55555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555 -->
+
+
+
+<section id="implementation" class="content-section">
+    <h2>5. VPN Implementation</h2>
+
+    <h3>5.1 Generating Cryptographic Keys</h3>
+    <p>
+        The implementation started with generating individual
+        cryptographic key pairs for the server and both VPN clients.
+        Each machine generated its own private key and derived
+        the corresponding public key using WireGuard tools.
+    </p>
+    <p>
+        The following commands were used on the clients and server:
+    </p>
+    <pre><code>umask 077
+wg genkey > privatekey
+wg pubkey < privatekey > publickey</code></pre>
+    <p>
+        The <code>umask 077</code> command restricts access to newly
+        created files, helping to protect the private keys.
+        The public keys were then exchanged between the machines
+        and used to configure their respective peers.
+    </p>
+
+    <h3>5.2 Configuring the WireGuard Interfaces</h3>
+    <p>
+        The server and both clients used a virtual network interface
+        named <code>wg0</code>. The server was assigned the address
+        <code>192.168.100.1/24</code>, Client 1 used
+        <code>192.168.100.5/24</code>, and Client 2 used
+        <code>192.168.100.6/24</code>.
+    </p>
+    <p>
+        On the server, the interface was created and assigned
+        its VPN address using:
+    </p>
+    <pre><code>sudo ip link add dev wg0 type wireguard
+sudo ip addr add dev wg0 192.168.100.1/24</code></pre>
+    <p>
+        Client 2 also required creation of its WireGuard interface:
+    </p>
+    <pre><code>sudo ip link add dev wg0 type wireguard
+sudo ip addr add dev wg0 192.168.100.6/24</code></pre>
+    <p>
+        Client 1 already had its interface available and was assigned
+        its VPN address directly:
+    </p>
+    <pre><code>sudo ip addr add dev wg0 192.168.100.5/24</code></pre>
+
+    <h3>5.3 Establishing the First VPN Tunnel (1:1)</h3>
+    <p>
+        The initial scenario connected Client 1 to the central server.
+        The server and client were configured with each other's
+        public keys, endpoint addresses and allowed VPN addresses.
+    </p>
+    <p>
+        On Client 1, the server was configured as the remote peer:
+    </p>
+    <pre><code>sudo wg set wg0 listen-port 51820 \
+private-key /home/mik/privatekey \
+peer SERVER_PUBLIC_KEY \
+allowed-ips 192.168.100.0/24 \
+endpoint 192.168.0.1:51820</code></pre>
+    <p>
+        The server was configured with Client 1 as an authorized peer.
+        The client's public key was associated with its VPN address
+        <code>192.168.100.5/32</code>, while its physical endpoint
+        was <code>192.168.0.4:51820</code>.
+    </p>
+    <p>
+        This configuration established the basis for encrypted
+        communication between the client and the server.
+    </p>
+
+    <h3>5.4 Adding a Second Client (N:1)</h3>
+    <p>
+        After configuring the first tunnel, the server was extended
+        to support a second client. Client 2 was assigned the VPN
+        address <code>192.168.100.6</code> and configured as another
+        WireGuard peer.
+    </p>
+    <p>
+        On Client 2, the server was configured as the remote peer:
+    </p>
+    <pre><code>sudo wg set wg0 listen-port 51820 \
+private-key /home/mik/privatekey \
+peer SERVER_PUBLIC_KEY \
+allowed-ips 192.168.100.0/24 \
+endpoint 192.168.1.1:51821</code></pre>
+    <p>
+        On the server, two separate peer entries were configured:
+        one for Client 1 and another for Client 2. Each peer had
+        its own public key, VPN address and physical endpoint.
+    </p>
+    <p>
+        This resulted in a hub-and-spoke VPN topology, with the
+        central server acting as the common point of communication
+        between both clients.
+    </p>
+
+    <h3>5.5 Enabling IP Forwarding</h3>
+    <p>
+        In order to allow communication between the two VPN clients,
+        IPv4 packet forwarding was enabled on the central server:
+    </p>
+    <pre><code>sudo sysctl -w net.ipv4.ip_forward=1</code></pre>
+    <p>
+        This setting allows the Linux kernel to forward packets
+        between network interfaces. Together with the WireGuard
+        peer configuration and routing rules, it enables traffic
+        to pass from one VPN client through the server to the other.
+    </p>
+
+    <h3>5.6 Configuration Verification</h3>
+    <p>
+        The configuration was inspected using the WireGuard
+        command-line utility:
+    </p>
+    <pre><code>sudo wg show</code></pre>
+    <p>
+        The command provides information about the active interface,
+        listening port, configured peers, endpoints, allowed IP
+        addresses and handshake status. It was used to verify
+        the peer configuration and monitor tunnel activity.
+    </p>
+    <p>
+        The final configuration supported two clients connected
+        to the same central WireGuard server. Both clients used
+        separate physical network paths and individual VPN addresses.
+    </p>
+
+    <h3>5.7 Implementation Summary</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Machine</th>
+                    <th>Physical IP</th>
+                    <th>VPN IP</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Server</td>
+                    <td>192.168.0.1 / 192.168.1.1</td>
+                    <td>192.168.100.1</td>
+                    <td>Central VPN server</td>
+                </tr>
+                <tr>
+                    <td>Client 1</td>
+                    <td>192.168.0.4</td>
+                    <td>192.168.100.5</td>
+                    <td>VPN client</td>
+                </tr>
+                <tr>
+                    <td>Client 2</td>
+                    <td>192.168.1.4</td>
+                    <td>192.168.100.6</td>
+                    <td>VPN client</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p>
+        The implementation demonstrated how multiple independent
+        WireGuard peers can use a central server to establish
+        an encrypted virtual network and exchange traffic.
+    </p>
+</section>
+<!-- 66666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666 -->
+
+<section id="pki" class="content-section">
+    <h2>6. PKI Integration</h2>
+
+    <h3>6.1 Introduction to Public Key Infrastructure</h3>
+    <p>
+        Public Key Infrastructure (PKI) is a system used to manage
+        digital identities and cryptographic keys through digital
+        certificates. It is commonly based on the X.509 certificate
+        standard and uses Certificate Authorities (CAs) to issue
+        and verify certificates.
+    </p>
+    <p>
+        A digital certificate connects a public key with an identity,
+        such as a user, server or organization. The Certificate
+        Authority verifies the identity before issuing a certificate.
+        Other participants can then validate the certificate using
+        the CA's trusted public key.
+    </p>
+    <p>
+        PKI provides mechanisms for certificate issuance, validation,
+        expiration and revocation. These mechanisms simplify identity
+        management in environments containing many communicating
+        devices.
+    </p>
+
+    <h3>6.2 WireGuard Authentication Model</h3>
+    <p>
+        WireGuard uses a different approach to peer authentication.
+        Instead of relying on X.509 certificates and Certificate
+        Authorities, each peer is identified by its static public key.
+        The corresponding private key is used to prove possession
+        of the cryptographic identity during the handshake.
+    </p>
+    <p>
+        This approach is simple and efficient, but it requires public
+        keys to be distributed and configured between peers through
+        an external process. WireGuard does not provide a built-in
+        certificate authority, certificate issuance system or
+        certificate revocation mechanism.
+    </p>
+
+    <h3>6.3 Possible PKI Integration</h3>
+    <p>
+        Although WireGuard does not natively support X.509 certificates,
+        it can be used together with external identity management
+        systems. Such a system could use PKI to verify the identity
+        of devices before allowing them to join the VPN network.
+    </p>
+    <p>
+        A possible architecture could include the following steps:
+    </p>
+    <ul>
+        <li><strong>Identity registration:</strong> A device
+        registers with an external authentication system.</li>
+        <li><strong>Certificate issuance:</strong> A trusted
+        Certificate Authority issues an X.509 certificate
+        associated with the device's identity.</li>
+        <li><strong>Identity verification:</strong> The external
+        system verifies the certificate and determines whether
+        the device is authorized to access the VPN.</li>
+        <li><strong>WireGuard provisioning:</strong> After successful
+        verification, the system distributes or authorizes the
+        corresponding WireGuard public keys and configuration.</li>
+        <li><strong>Revocation:</strong> If a device is no longer
+        trusted, the management system can revoke its certificate
+        and remove or disable its WireGuard peer configuration.</li>
+    </ul>
+    <p>
+        In this architecture, PKI is responsible for identity
+        verification and lifecycle management, while WireGuard
+        continues to handle tunnel establishment, peer authentication
+        using public keys and encrypted data transmission.
+    </p>
+
+    <h3>6.4 Benefits and Limitations</h3>
+    <p>
+        Combining PKI with an external WireGuard management system
+        could provide several benefits:
+    </p>
+    <ul>
+        <li>Centralized management of device identities.</li>
+        <li>Certificate-based verification before VPN access is granted.</li>
+        <li>Improved management of devices in larger networks.</li>
+        <li>More structured procedures for device removal and access revocation.</li>
+    </ul>
+    <p>
+        However, such integration introduces additional infrastructure
+        and administrative complexity. A separate system must handle
+        certificate issuance, validation, key distribution and
+        synchronization with WireGuard peer configurations.
+        Certificate revocation alone does not automatically disable
+        an already configured WireGuard peer.
+    </p>
+
+    <h3>6.5 PKI Scope in This Project</h3>
+    <p>
+        PKI integration was considered as a theoretical extension
+        of the implemented VPN environment. No Certificate Authority,
+        X.509 certificates or certificate-based authentication
+        mechanisms were deployed or tested during the practical part
+        of the project.
+    </p>
+    <p>
+        The implemented WireGuard environment relied exclusively
+        on manually generated public and private key pairs.
+        The PKI discussion therefore presents a possible approach
+        to improving identity management in a larger deployment,
+        rather than a feature directly implemented in the laboratory.
+    </p>
+</section>
+
+<!-- 7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777 -->
+
+<section id="testing" class="content-section">
+    <h2>7. Testing & Results</h2>
+
+    <h3>7.1 VPN Connectivity Tests</h3>
+    <p>
+        After configuring both WireGuard clients and enabling IPv4
+        forwarding on the central server, connectivity tests were
+        performed to verify communication through the VPN network.
+        The tests used ICMP echo requests (ping) between the VPN
+        addresses assigned to the clients.
+    </p>
+    <p>
+        Client 1 successfully communicated with Client 2 using
+        the VPN address <code>192.168.100.6</code>. The test
+        returned three replies from the remote client, with
+        no packet loss.
+    </p>
+    <div class="project-image">
+    <img src="images/pingtestvpn.png" alt="Pinging Client 2 with VPN">
+    </div>
+    <p>
+        The reverse test was also successful. Client 2 sent ICMP
+        requests to Client 1 at <code>192.168.100.5</code>,
+        receiving all three responses.
+    </p>
+    <div class="project-image">
+    <img src="images/pingtestvpn2.png" alt="Pinging Client 1 with VPN">
+    </div>
+    <p>
+        These results confirm that both clients were able to exchange
+        IP traffic through their separate WireGuard tunnels and
+        the central server. No packet loss was observed during
+        either short test.
+    </p>
+
+    <h3>7.2 Physical Network Connectivity Tests</h3>
+    <p>
+        Additional tests were performed using the physical IP
+        addresses assigned to the clients. The purpose was to
+        check whether the machines could communicate directly
+        through the underlying virtual network infrastructure.
+    </p>
+    <p>
+        Client 1 attempted to reach Client 2 using the address
+        <code>192.168.1.4</code>, while Client 2 attempted to reach
+        Client 1 using <code>192.168.0.4</code>.
+        Both tests failed, with 100% packet loss.
+    </p>
+    <div class="project-image">
+    <img src="images/pingtest.png" alt="Pinging Client 1">
+    </div>
+    <p>
+        These results indicate that direct communication between
+        the physical client networks was not successful in the
+        tested configuration. This is separate from the VPN
+        connectivity tests. The successful communication through
+        the WireGuard addresses demonstrates that the VPN provided
+        an alternative path for exchanging traffic.
+    </p>
+
+    <h3>7.3 Wireshark Traffic Analysis</h3>
+    <p>
+        Wireshark was used to inspect network traffic on different
+        interfaces and observe how WireGuard handles packets.
+        Captures were performed on the virtual WireGuard interface
+        (<code>wg0</code>) and the regular network interface
+        (<code>enp0s3</code>).
+    </p>
+    <p>
+        When capturing traffic on <code>wg0</code>, ICMP packets
+        could be observed using the VPN addresses of the clients.
+        The traffic appeared as normal IP communication because
+        this interface represents the decrypted traffic inside
+        the tunnel.
+    </p>
+    <figure class="project-image">
+        <img src="images/wiresharkonwg0cilent.png" alt="Wireshark network traffic capture">
+    </figure>
+    <p>
+        When capturing traffic on <code>enp0s3</code>, the packets
+        transporting the VPN data appeared as WireGuard traffic
+        over UDP. The original ICMP payload was not visible in
+        its readable form, as it was protected by WireGuard
+        encryption before being transmitted through the physical
+        network.
+    </p>
+    <div class="project-image">
+    <img src="images/wiresharkonenp0.png" alt="Wireshark network traffic capture">
+    </div>
+    <p>
+        The server-side capture also showed ICMP traffic on the
+        WireGuard interface, confirming that packets forwarded
+        between the VPN clients were visible after being decrypted
+        by the server.
+    </p>
+    <figure class="project-image">
+    <img src="images/wiresharkonwg0server.png" alt="Wireshark network traffic capture">
+    </figure>
+
+    <h3>7.4 Results Summary</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Test</th>
+                    <th>Result</th>
+                    <th>Observation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Client 1 → Client 2 (VPN)</td>
+                    <td>Successful</td>
+                    <td>0% packet loss</td>
+                </tr>
+                <tr>
+                    <td>Client 2 → Client 1 (VPN)</td>
+                    <td>Successful</td>
+                    <td>0% packet loss</td>
+                </tr>
+                <tr>
+                    <td>Client 1 → Client 2 (physical IP)</td>
+                    <td>Unsuccessful</td>
+                    <td>100% packet loss</td>
+                </tr>
+                <tr>
+                    <td>Client 2 → Client 1 (physical IP)</td>
+                    <td>Unsuccessful</td>
+                    <td>100% packet loss</td>
+                </tr>
+                <tr>
+                    <td>Wireshark on wg0</td>
+                    <td>Successful</td>
+                    <td>Readable ICMP traffic</td>
+                </tr>
+                <tr>
+                    <td>Wireshark on enp0s3</td>
+                    <td>Successful</td>
+                    <td>Encrypted WireGuard traffic</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3>7.5 Discussion of Results</h3>
+    <p>
+        The experiments demonstrated that WireGuard successfully
+        established encrypted communication between the two clients
+        through a central server. The successful ICMP tests in both
+        directions confirmed that the VPN clients could exchange
+        traffic using their virtual IP addresses.
+    </p>
+    <p>
+        The Wireshark captures provided a practical demonstration
+        of the difference between traffic inside the VPN tunnel
+        and traffic transported over the physical network.
+        Readable ICMP packets were visible on the virtual interface,
+        while the physical interface carried encrypted WireGuard
+        packets.
+    </p>
+
+    <p>
+        Overall, the results confirmed the basic functionality
+        of the implemented multi-client WireGuard environment.
+        The tests were performed in a controlled virtual laboratory
+        and should not be interpreted as a complete performance
+        or security evaluation under production conditions.
+    </p>
+</section>
+<!-- 888888888888888888888888888888888888888888888888888888888888888888888888888888888888 -->
+
+<section id="discussion" class="content-section">
+    <h2>8. Own Contribution & Discussion</h2>
+
+    <h3>8.1 Own Contribution</h3>
+    <p>
+        The practical part of this project involved designing,
+        building and testing an independent virtual laboratory
+        for experimenting with WireGuard VPN configurations.
+        The main tasks were performed as part of the project
+        and included:
+    </p>
+    <ul>
+        <li><strong>Virtual environment preparation:</strong>
+        Creating and configuring five Linux Mint virtual machines
+        using Oracle VirtualBox.</li>
+        <li><strong>Network topology design:</strong>
+        Assigning physical and virtual IP addresses and establishing
+        separate network paths between the clients and the server.</li>
+        <li><strong>Cryptographic configuration:</strong>
+        Generating individual WireGuard key pairs and configuring
+        peer authentication.</li>
+        <li><strong>VPN implementation:</strong>
+        Establishing a one-to-one tunnel and extending the setup
+        to support two clients connected to one central server.</li>
+        <li><strong>Network configuration:</strong>
+        Enabling IP forwarding and configuring the parameters
+        required for communication between VPN clients.</li>
+        <li><strong>Testing and analysis:</strong>
+        Performing connectivity tests and inspecting network
+        packets using Wireshark.</li>
+    </ul>
+
+    <h3>8.2 Practical Observations</h3>
+    <p>
+        One of the most important observations was the difference
+        between configuring a basic point-to-point VPN tunnel
+        and enabling communication between multiple clients.
+        Establishing separate tunnels was not sufficient by itself.
+        Additional routing and IP forwarding configuration
+        was necessary to allow traffic to pass through the server.
+    </p>
+    <p>
+        Another important observation came from the Wireshark
+        analysis. Capturing packets on the WireGuard interface
+        showed readable IP and ICMP traffic, while capturing
+        traffic on the physical interface showed encrypted
+        WireGuard packets. This provided a practical demonstration
+        of how VPN tunneling protects transmitted data.
+    </p>
+    <p>
+        The experiments also demonstrated that VPN connectivity
+        and physical network connectivity are separate aspects
+        of network communication. Although direct communication
+        between the physical client addresses was unsuccessful,
+        both clients could communicate successfully through
+        their VPN addresses.
+    </p>
+
+    <h3>8.3 Advantages of the Implemented Solution</h3>
+    <p>
+        The project demonstrated several advantages of WireGuard:
+    </p>
+    <ul>
+        <li><strong>Simple configuration:</strong> A relatively
+        small number of parameters is required to establish
+        secure peer-to-peer communication.</li>
+        <li><strong>Modern cryptography:</strong> The protocol
+        uses established cryptographic mechanisms for encryption,
+        authentication and integrity protection.</li>
+        <li><strong>Low configuration overhead:</strong> The
+        implementation does not require a separate certificate
+        authority or a complex certificate management system.</li>
+        <li><strong>Flexible topology:</strong> Multiple clients
+        can communicate through a central server when routing
+        and forwarding are configured correctly.</li>
+        <li><strong>Traffic transparency for analysis:</strong>
+        The separation between the virtual tunnel interface
+        and the physical network interface makes it possible
+        to observe the difference between decrypted and encrypted
+        traffic.</li>
+    </ul>
+
+    <h3>8.4 Limitations and Possible Improvements</h3>
+    <p>
+        Despite the successful implementation, the laboratory
+        environment had several limitations. The experiments
+        were performed using virtual machines and a relatively
+        simple network topology. Therefore, the results do not
+        represent the behavior of a large production VPN network.
+    </p>
+    <p>
+        The following improvements could be considered in future work:
+    </p>
+    <ul>
+        <li><strong>Automated key management:</strong> Replacing
+        manual key exchange with a centralized management
+        and provisioning system.</li>
+        <li><strong>PKI integration:</strong> Introducing an
+        external certificate-based identity management system
+        to improve device authentication and lifecycle management.</li>
+        <li><strong>Persistent configuration:</strong> Preparing
+        permanent network and WireGuard configurations that
+        are automatically restored after system restarts.</li>
+        <li><strong>Firewall configuration:</strong> Introducing
+        more detailed firewall rules to control access between
+        VPN peers and protect the server.</li>
+        <li><strong>Performance testing:</strong> Measuring
+        throughput, latency and resource consumption under
+        different network conditions.</li>
+        <li><strong>Scalability testing:</strong> Increasing
+        the number of VPN clients to evaluate how the central
+        server handles a larger number of peers.</li>
+    </ul>
+
+    <h3>8.5 Overall Discussion</h3>
+    <p>
+        The project demonstrated that WireGuard can provide
+        a relatively simple and effective solution for establishing
+        encrypted communication between multiple network devices.
+        The practical implementation confirmed that a central
+        server can connect separate clients and forward traffic
+        between them through independent VPN tunnels.
+    </p>
+    <p>
+        The experiments also highlighted the importance of correct
+        IP addressing, peer configuration and operating system
+        routing. Even when the cryptographic configuration is
+        correct, incorrect network settings can prevent successful
+        communication.
+    </p>
+    <p>
+        From a practical perspective, the project provided an
+        opportunity to work with VPN configuration, Linux network
+        interfaces, routing and packet analysis. It also demonstrated
+        the differences between WireGuard's public-key authentication
+        model and certificate-based PKI solutions.
+    </p>
+</section>
+<!-- 999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 -->
+
+<section id="conclusion" class="content-section">
+    <h2>9. Conclusion</h2>
+
+    <p>
+        The main objective of this project was to investigate
+        the WireGuard VPN protocol and demonstrate its practical
+        application in a multi-client network environment.
+        The project combined theoretical research with the
+        implementation and testing of an encrypted virtual
+        private network.
+    </p>
+    <p>
+        A virtual laboratory consisting of five Linux Mint
+        machines was successfully prepared. WireGuard tunnels
+        were configured between a central server and two separate
+        clients. The initial one-to-one configuration was then
+        extended to support communication between multiple
+        clients through the same server.
+    </p>
+    <p>
+        The connectivity tests confirmed successful communication
+        between both clients using their VPN addresses, with
+        no packet loss during the performed tests. Wireshark
+        analysis also demonstrated how traffic is visible as
+        normal IP communication on the virtual WireGuard
+        interface, while encrypted WireGuard packets are
+        transmitted through the physical network.
+    </p>
+    <p>
+        The project also examined the relationship between
+        WireGuard and Public Key Infrastructure. Although
+        certificate-based authentication was not implemented,
+        the theoretical analysis showed how an external PKI
+        system could complement WireGuard's public-key-based
+        peer authentication and simplify identity management.
+    </p>
+    <p>
+        In conclusion, the project demonstrated that WireGuard
+        is a practical and efficient solution for establishing
+        encrypted communication between network devices.
+        The experiments also highlighted the importance of
+        correct peer configuration, IP addressing and routing
+        when building a multi-client VPN environment.
+    </p>
+</section>
+<!-- 000000000000000000000000000000000000000000000000000000000000000000000000000000000000 -->
+
+
+<section id="references" class="content-section">
+    <h2>10. References</h2>
+
+    <h3>Official Documentation and Technical Standards</h3>
+    <ol class="references-list">
+        <li>
+            WireGuard, <em>Protocol & Cryptography</em>.
+            Available at:
+            <a href="https://www.wireguard.com/protocol/" target="_blank">
+                https://www.wireguard.com/protocol/
+            </a>
+        </li>
+        <li>
+            WireGuard, <em>Quick Start</em>.
+            Available at:
+            <a href="https://www.wireguard.com/quickstart/" target="_blank">
+                https://www.wireguard.com/quickstart/
+            </a>
+        </li>
+        <li>
+            S. Kent, K. Seo, <em>Security Architecture for the Internet Protocol</em>,
+            RFC 4301, IETF, December 2005.
+            Available at:
+            <a href="https://www.rfc-editor.org/rfc/rfc4301" target="_blank">
+                https://www.rfc-editor.org/rfc/rfc4301
+            </a>
+        </li>
+        <li>
+            D. Cooper et al., <em>Internet X.509 Public Key Infrastructure
+            Certificate and Certificate Revocation List (CRL) Profile</em>,
+            RFC 5280, IETF, May 2008.
+            Available at:
+            <a href="https://www.rfc-editor.org/rfc/rfc5280" target="_blank">
+                https://www.rfc-editor.org/rfc/rfc5280
+            </a>
+        </li>
+        <li>
+            E. Barker, <em>Recommendation for Key Management:
+            Part 1 – General</em>, NIST Special Publication 800-57
+            Part 1 Revision 5, May 2020.
+            Available at:
+            <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" target="_blank">
+                https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
+            </a>
+        </li>
+    </ol>
+
+    <h3>VPN Technology Documentation</h3>
+    <ol class="references-list" start="6">
+        <li>
+            OpenVPN, <em>OpenVPN 2.6 Manual</em>.
+            Available at:
+            <a href="https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/" target="_blank">
+                https://openvpn.net/community-docs/community-articles/openvpn-2-6-manual/
+            </a>
+        </li>
+    </ol>
+
+    <h3>Software and Tools Documentation</h3>
+    <ol class="references-list" start="7">
+        <li>
+            Wireshark Foundation, <em>Wireshark User's Guide</em>.
+            Available at:
+            <a href="https://www.wireshark.org/docs/wsug_html/" target="_blank">
+                https://www.wireshark.org/docs/wsug_html/
+            </a>
+        </li>
+        <li>
+            Linux Mint, <em>Linux Mint 22.3 Release Notes</em>.
+            Available at:
+            <a href="https://linuxmint.com/rel_zena.php" target="_blank">
+                https://linuxmint.com/rel_zena.php
+            </a>
+        </li>
+        <li>
+            Oracle, <em>Oracle VM VirtualBox User Manual</em>.
+            Available at:
+            <a href="https://www.virtualbox.org/manual/UserManual.html" target="_blank">
+                https://www.virtualbox.org/manual/UserManual.html
+            </a>
+        </li>
+    </ol>
+
+    <p class="references-note">
+    </p>
+</section>
+
+
 
     </main>
 

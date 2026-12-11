@@ -245,3 +245,84 @@ footer {
 .content-section tbody tr:hover {
     background-color: #eaf2fa;
 }
+
+
+
+/* NETWORK TOPOLOGY DIAGRAM */
+.topology-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0 25px;
+    padding: 20px;
+    background-color: #edf2f7;
+    border: 1px solid #dce5ee;
+    border-radius: 6px;
+}
+
+.topology {
+    min-width: 650px;
+    margin: 0;
+    color: #183b5b;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    font-weight: bold;
+}
+
+
+/* REFERENCES */
+.references-list {
+    padding-left: 25px;
+    margin: 15px 0 25px;
+    color: #596a7d;
+}
+
+.references-list li {
+    padding-left: 5px;
+    margin-bottom: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.references-list a {
+    color: #27669a;
+    text-decoration: none;
+}
+
+.references-list a:hover {
+    text-decoration: underline;
+}
+
+.references-note {
+    font-size: 13px;
+    color: #8290a0;
+    font-style: italic;
+    margin-top: 25px;
+}
+
+/* PROJECT IMAGES */
+
+.project-image {
+    width: 100%;
+    margin: 25px auto;
+    text-align: center;
+}
+
+.project-image img {
+    display: block;
+    max-width: 100%;
+    max-height: 550px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #e1e7ee;
+}
+
+.project-image figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #8290a0;
+    font-style: italic;
+}
