@@ -180,3 +180,68 @@ footer {
         font-size: 28px;
     }
 }
+
+/* INTRODUCTION SUBSECTIONS */
+
+.content-section h3 {
+    color: #2d638f;
+    font-size: 19px;
+    margin-top: 30px;
+    margin-bottom: 12px;
+}
+
+.content-section ul {
+    margin: 15px 0 15px 25px;
+    color: #596a7d;
+}
+
+.content-section li {
+    margin-bottom: 8px;
+}
+
+.content-section strong {
+    color: #263f58;
+}
+
+.content-section code {
+    background-color: #edf2f7;
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: #27669a;
+}
+
+
+/* COMPARISON TABLE */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 20px 0 25px;
+}
+
+.content-section table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+}
+
+.content-section th {
+    background-color: #183b5b;
+    color: white;
+    padding: 13px;
+}
+
+.content-section td {
+    padding: 12px 13px;
+    border-bottom: 1px solid #e1e7ee;
+    color: #596a7d;
+}
+
+.content-section tbody tr:nth-child(even) {
+    background-color: #f5f7fa;
+}
+
+.content-section tbody tr:hover {
+    background-color: #eaf2fa;
+}

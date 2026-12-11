@@ -49,15 +49,379 @@
     <!-- Main Content -->
     <main>
 
-        <section id="introduction" class="content-section">
-            <h2>1. Introduction</h2>
-            <p>Introduction to Virtual Private Networks and WireGuard technology.</p>
-        </section>
+<!-- 11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 -->
+<section id="introduction" class="content-section">
+    <h2>1. Introduction</h2>
 
-        <section id="state-of-art" class="content-section">
-            <h2>2. State of the Art</h2>
-            <p>Overview of modern VPN solutions, WireGuard and Public Key Infrastructure.</p>
-        </section>
+    <h3>1.1 Virtual Private Networks (VPN)</h3>
+
+    <p>
+        A Virtual Private Network (VPN) is a technology that creates
+        a private and secure communication channel over an existing
+        network, such as the Internet. It allows devices or entire
+        networks to communicate as if they were connected to the same
+        private infrastructure, even when they are physically located
+        in different places.
+    </p>
+
+    <p>
+        VPN technology is commonly used in corporate environments to
+        provide employees with secure remote access to internal
+        resources, connect geographically separated office networks
+        and protect sensitive information transmitted over untrusted
+        networks. Unlike dedicated physical connections, VPNs use
+        existing network infrastructure, making them a flexible and
+        cost-effective solution.
+    </p>
+
+
+    <h3>1.2 VPN Tunneling and Encryption</h3>
+
+    <p>
+        The main concept behind VPN communication is tunneling.
+        A VPN tunnel encapsulates original network packets inside
+        new packets, allowing them to travel through an existing
+        network infrastructure. In encrypted VPN protocols, the
+        original data is also encrypted before transmission,
+        preventing unauthorized parties from reading its contents.
+    </p>
+
+    <p>
+        When a packet enters the VPN tunnel, it is encapsulated
+        and transmitted to the VPN endpoint through the underlying
+        network. The receiving endpoint removes the outer
+        encapsulation, decrypts the original packet and forwards
+        it to its destination.
+    </p>
+
+    <p>This process provides several important security properties:</p>
+
+    <ul>
+        <li><strong>Confidentiality</strong> – encryption protects
+        transmitted data from unauthorized access.</li>
+
+        <li><strong>Authentication</strong> – verifies the identity
+        of communicating VPN peers.</li>
+
+        <li><strong>Integrity</strong> – ensures that transmitted
+        data has not been modified during communication.</li>
+    </ul>
+
+    <p>
+        It is important to note that VPN encryption protects traffic
+        between VPN endpoints. It does not automatically guarantee
+        the security of applications or devices beyond those endpoints.
+    </p>
+
+
+    <h3>1.3 Introduction to WireGuard</h3>
+
+    <p>
+        WireGuard is a modern VPN protocol designed to provide
+        secure, fast and relatively simple network communication.
+        Unlike traditional VPN solutions that often rely on
+        extensive configuration systems, WireGuard uses a compact
+        protocol design and a limited set of modern cryptographic
+        algorithms.
+    </p>
+
+    <p>
+        The protocol uses UDP for packet transport and public-key
+        cryptography to authenticate VPN peers. Each peer is
+        identified by its public key, while its private key is used
+        to establish secure communication. WireGuard also uses
+        the <em>Cryptokey Routing</em> mechanism, which associates
+        public keys with specific IP addresses or network ranges
+        through the <code>AllowedIPs</code> configuration parameter.
+    </p>
+
+    <p>
+        Its cryptographic design includes Curve25519 for key
+        exchange, ChaCha20-Poly1305 for authenticated encryption
+        and BLAKE2s for hashing. These components are integrated
+        into a predefined cryptographic protocol rather than
+        selected individually by the administrator.
+    </p>
+
+    <p>
+        One of WireGuard's main advantages is its simplicity.
+        A relatively small configuration is sufficient to
+        establish secure connections between devices, making
+        it suitable for both individual users and more complex
+        network environments.
+    </p>
+
+
+    <h3>1.4 Project Objectives and Scope</h3>
+
+    <p>
+        The main objective of this project is to explore the
+        configuration and practical application of WireGuard
+        as a modern VPN solution. Particular attention is given
+        to establishing communication between multiple clients
+        through a central VPN server.
+    </p>
+
+    <p>
+        The practical part of the project is based on a virtual
+        laboratory environment consisting of five Linux Mint
+        virtual machines. The following communication scenarios
+        are implemented:
+    </p>
+
+    <ul>
+        <li><strong>1:1 connection</strong> – establishing a direct
+        VPN tunnel between one client and one server.</li>
+
+        <li><strong>N:1 connection</strong> – connecting multiple
+        VPN clients to a single central server and enabling
+        communication between them.</li>
+    </ul>
+
+    <p>
+        The implementation is evaluated through connectivity
+        tests using ICMP packets and traffic analysis with
+        Wireshark. The captured traffic is examined on both
+        virtual VPN interfaces and physical network interfaces
+        to demonstrate the differences between encrypted transport
+        traffic and the original packets inside the tunnel.
+    </p>
+
+    <p>
+        Additionally, the project discusses the potential
+        integration of Public Key Infrastructure (PKI) with
+        WireGuard, focusing on certificate-based identity
+        management and authentication mechanisms.
+    </p>
+
+    <p>
+        The project combines theoretical research with practical
+        implementation in order to demonstrate the operation,
+        configuration possibilities and security characteristics
+        of WireGuard.
+    </p>
+</section>
+<!-- 22222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222 -->
+
+<section id="state-of-art" class="content-section">
+
+    <h2>2. State of the Art</h2>
+
+    <h3>2.1 Overview of Modern VPN Technologies</h3>
+
+    <p>
+        Virtual Private Networks can be implemented using different
+        protocols and technologies, each offering specific security
+        mechanisms, configuration options and performance characteristics.
+        Among the most widely used solutions are IPsec, OpenVPN and WireGuard.
+    </p>
+
+    <p>
+        Although all three technologies provide encrypted communication
+        over existing networks, they differ in their architecture and
+        approach to authentication, key management and network configuration.
+    </p>
+
+    <p>
+        <strong>IPsec (Internet Protocol Security)</strong> is a collection
+        of protocols designed to secure communication at the network layer.
+        It uses mechanisms such as Encapsulating Security Payload (ESP)
+        to provide encryption, integrity and authentication. Internet Key
+        Exchange version 2 (IKEv2) is commonly used to negotiate security
+        associations and exchange cryptographic keys. IPsec supports both
+        host-to-host and site-to-site VPN configurations and is widely
+        used in enterprise networks.
+    </p>
+
+    <p>
+        <strong>OpenVPN</strong> is an open-source VPN solution based on
+        SSL/TLS technologies. It uses certificates and public-key
+        cryptography to authenticate clients and servers, although other
+        authentication methods are also available. OpenVPN supports both
+        UDP and TCP transport, making it flexible in different network
+        environments. Its extensive configuration options and broad
+        operating system support make it suitable for both individual
+        users and large organizations.
+    </p>
+
+    <p>
+        <strong>WireGuard</strong> is a relatively modern VPN solution
+        focused on simplicity, performance and a smaller protocol design.
+        It uses a predefined set of modern cryptographic algorithms and
+        identifies peers through public keys. Unlike OpenVPN, WireGuard
+        does not natively rely on X.509 certificates or a traditional
+        certificate authority system. Instead, administrators manage
+        peer keys and their associated IP addresses directly.
+    </p>
+
+
+    <h3>2.2 Comparison of VPN Technologies</h3>
+
+    <p>
+        The following table presents the main differences between
+        the three technologies.
+    </p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>IPsec</th>
+                    <th>OpenVPN</th>
+                    <th>WireGuard</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Operating layer</td>
+                    <td>Network layer</td>
+                    <td>User space / virtual interface</td>
+                    <td>Network layer</td>
+                </tr>
+
+                <tr>
+                    <td>Transport</td>
+                    <td>IP (ESP/AH)</td>
+                    <td>UDP / TCP</td>
+                    <td>UDP</td>
+                </tr>
+
+                <tr>
+                    <td>Encryption</td>
+                    <td>Multiple supported algorithms</td>
+                    <td>Configurable cryptographic algorithms</td>
+                    <td>Fixed cryptographic suite</td>
+                </tr>
+
+                <tr>
+                    <td>Authentication</td>
+                    <td>Certificates, PSK and other methods</td>
+                    <td>Certificates, credentials, PSK</td>
+                    <td>Public keys, optional PSK</td>
+                </tr>
+
+                <tr>
+                    <td>Key management</td>
+                    <td>Commonly IKEv2</td>
+                    <td>TLS-based negotiation</td>
+                    <td>Automatic handshake</td>
+                </tr>
+
+                <tr>
+                    <td>Configuration</td>
+                    <td>Complex</td>
+                    <td>Flexible, relatively complex</td>
+                    <td>Simple</td>
+                </tr>
+
+                <tr>
+                    <td>Main advantage</td>
+                    <td>Standardization and flexibility</td>
+                    <td>Compatibility and configurability</td>
+                    <td>Simplicity and performance</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p>Each technology has its own advantages and limitations:</p>
+
+    <ul>
+        <li>
+            <strong>IPsec</strong> provides a standardized and flexible
+            architecture, making it suitable for complex enterprise networks.
+            However, its configuration and management can be relatively complicated.
+        </li>
+
+        <li>
+            <strong>OpenVPN</strong> offers extensive configuration possibilities,
+            support for multiple transport protocols and certificate-based
+            authentication. Its flexibility can also result in more complicated
+            configuration.
+        </li>
+
+        <li>
+            <strong>WireGuard</strong> provides a relatively simple configuration
+            model and modern cryptographic design. However, its limited built-in
+            authentication and management mechanisms may require additional
+            external solutions in larger environments.
+        </li>
+    </ul>
+
+
+    <h3>2.3 Security and Authentication Approaches</h3>
+
+    <p>
+        One of the most important differences between VPN technologies
+        is the way they establish trust between communicating devices.
+    </p>
+
+    <p>
+        IPsec commonly uses IKEv2 to negotiate cryptographic parameters
+        and establish secure connections. During this process, peers can
+        authenticate each other using pre-shared keys or digital certificates
+        issued by a trusted Certificate Authority (CA).
+    </p>
+
+    <p>
+        OpenVPN uses TLS to establish a secure control channel. In a typical
+        certificate-based configuration, the server and clients use
+        certificates signed by a trusted CA. This allows administrators
+        to manage device identities and revoke certificates when necessary.
+    </p>
+
+    <p>
+        WireGuard uses a different approach based on static public and
+        private key pairs. Each peer is configured with the public key
+        of the other peer, and authentication takes place during the
+        cryptographic handshake. An optional Pre-Shared Key (PSK) can
+        provide an additional layer of symmetric-key protection.
+    </p>
+
+    <p>
+        The lack of native X.509 certificate support does not mean that
+        WireGuard cannot be used in environments with PKI. External
+        systems can manage identities, certificates and key distribution,
+        while WireGuard itself continues to use public-key authentication.
+    </p>
+
+
+    <h3>2.4 Why WireGuard?</h3>
+
+    <p>
+        WireGuard was selected for this project because of its relatively
+        simple architecture, modern cryptographic mechanisms and
+        straightforward configuration.
+    </p>
+
+    <p>
+        Compared with IPsec and OpenVPN, WireGuard requires fewer
+        configuration parameters to establish a secure connection
+        between peers. Its public-key-based authentication and
+        <code>AllowedIPs</code> mechanism also make it possible to
+        clearly define communication between individual clients
+        and a central VPN server.
+    </p>
+
+    <p>
+        Another important advantage is its relatively small protocol
+        design, which makes the technology easier to understand
+        and analyze during practical implementation.
+    </p>
+
+    <p>
+        For these reasons, WireGuard is particularly suitable for
+        demonstrating different VPN communication scenarios in a
+        virtual laboratory environment. It allows the project to
+        focus on the principles of secure tunneling, peer authentication,
+        network routing and traffic analysis without introducing
+        unnecessary configuration complexity.
+    </p>
+
+</section>
+<!-- 3333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333 --.
 
         <section id="technology" class="content-section">
             <h2>3. WireGuard Technology</h2>
